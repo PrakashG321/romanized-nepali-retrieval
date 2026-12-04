@@ -1,0 +1,44 @@
+# Romanized Nepali Retrieval
+
+## Research question
+Nepali RAG retrieval works well with Devanagari queries. How much does accuracy drop when
+people type the way they really type (Romanized Nepali or Nepali-English code-mixing),
+and does converting the query to Devanagari first fix it?
+
+## Experiment
+- Documents: Nepali passages in Devanagari with known correct answers.
+- Queries: each question in 3 versions: `devanagari`, `romanized`, `mixed`.
+  Romanized and mixed versions are typed by real human volunteers.
+- Retrieval methods: BM25 (rank_bm25), dense (BAAI/bge-m3, intfloat/multilingual-e5),
+  hybrid (BM25 + dense with reciprocal rank fusion), optional cross-encoder reranker.
+- Fix: transliterate romanized/mixed queries to Devanagari (rule-based library and an LLM),
+  then search again.
+- Metrics: Recall@1, Recall@5, Recall@10, MRR, nDCG@10, latency per query.
+
+## Project layout
+- `data/raw/` — original data, including volunteer submissions. Read-only.
+- `data/processed/` — cleaned data produced by scripts.
+- `src/` — reusable code (retrieval, metrics, transliteration, data loading).
+- `experiments/` — scripts that run experiments and write to `results/`.
+- `results/` — output files from experiments only.
+- `report/` — write-up and charts.
+
+## Commands
+- Activate environment (Windows): `.venv\Scripts\activate`
+- Activate environment (Mac/Linux): `source .venv/bin/activate`
+- Setup test: `python test_setup.py`
+- Run all scripts from the repository root.
+
+## Rules (always follow)
+- NEVER write, generate, edit or "correct" romanized or mixed queries. Real human spelling
+  variation is the point of the dataset. If queries are missing, stop and ask me.
+- NEVER modify any file in `data/raw/`. Write cleaned versions to `data/processed/`.
+- NEVER create, edit or estimate numbers in `results/`. Results come only from running scripts.
+- Ask before installing any new package. Add every package to `requirements.txt` with its version.
+- Ask before running `git commit` or `git push`.
+- Use fixed random seeds so every result is reproducible.
+- Code style: small functions, type hints, a short docstring on each function,
+  comments explaining any ML/IR step.
+- After every change, explain in plain language what you changed and why.
+- Stay in scope: no fine-tuning, no web app, no extra languages. Suggest ideas instead of building them.
+- Cite related work in the report; never invent papers, citations or findings.
