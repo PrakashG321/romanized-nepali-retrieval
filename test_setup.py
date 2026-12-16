@@ -29,9 +29,16 @@ def check_imports() -> None:
     import sentence_transformers
     import torch
 
+    # MPS is Apple's Metal GPU backend — the right accelerator on Apple Silicon
+    # (M1/M2/M3/M4) since those machines have no CUDA GPU.
+    mps_available = torch.backends.mps.is_available()
     print(f"numpy {numpy.__version__}")
     print(f"pandas {pandas.__version__}")
-    print(f"torch {torch.__version__} (CUDA available: {torch.cuda.is_available()})")
+    print(
+        f"torch {torch.__version__} "
+        f"(CUDA available: {torch.cuda.is_available()}, "
+        f"MPS available: {mps_available})"
+    )
     print(f"sentence-transformers {sentence_transformers.__version__}")
     print("rank_bm25 imported OK")
 
@@ -74,19 +81,30 @@ def check_bm25() -> None:
     assert best == 0, "BM25 should rank the Kathmandu document first"
 
 
-def check_dense() -> None:
-    """Load BGE-M3 and check it ranks the correct document first.
+def load_bge_m3():
+    """Load BGE-M3 once, preferring Apple's MPS GPU and falling back to CPU.
+
+    Returns the SentenceTransformer model. The MPS device uses the Mac's
+    integrated GPU through PyTorch's Metal backend, which is much faster than
+    CPU for transformer inference on Apple Silicon.
+    """
+    from sentence_transformers import SentenceTransformer
+    import torch
+
+    device = "mps" if torch.backends.mps.is_available() else "cpu"
+    start = time.perf_counter()
+    model = SentenceTransformer("BAAI/bge-m3", device=device)
+    print(f"Loaded BGE-M3 on {device} in {time.perf_counter() - start:.1f}s")
+    return model
+
+
+def check_dense(model) -> None:
+    """Check that BGE-M3 ranks the correct document first on the toy corpus.
 
     A dense model turns each text into a vector (a list of numbers) so that
     texts with similar meaning get similar vectors. We compare the query
     vector with each document vector using cosine similarity.
     """
-    from sentence_transformers import SentenceTransformer
-
-    start = time.perf_counter()
-    model = SentenceTransformer("BAAI/bge-m3", device="cpu")
-    print(f"Loaded BGE-M3 in {time.perf_counter() - start:.1f}s")
-
     # normalize_embeddings=True makes dot product equal to cosine similarity.
     doc_vecs = model.encode(DOCS, normalize_embeddings=True)
     query_vec = model.encode([QUERY], normalize_embeddings=True)[0]
@@ -104,15 +122,12 @@ SCRIPT_QUERIES = {
 }
 
 
-def check_scripts() -> None:
+def check_scripts(model) -> None:
     """Score one question in Devanagari, Romanized and Mixed form with BGE-M3.
 
     This is an observation, not a pass/fail test: we only print the scores
     and the top document so we can see whether typing style changes the result.
     """
-    from sentence_transformers import SentenceTransformer
-
-    model = SentenceTransformer("BAAI/bge-m3", device="cpu")
     doc_vecs = model.encode(DOCS, normalize_embeddings=True)
 
     for form, query in SCRIPT_QUERIES.items():
@@ -138,8 +153,10 @@ def main() -> None:
     set_seeds()
     check_bm25()
     if args.dense:
-        check_dense()
-        check_scripts()
+        # Load the model once and reuse it for both checks.
+        model = load_bge_m3()
+        check_dense(model)
+        check_scripts(model)
     else:
         print("Skipped dense model check (run with --dense).")
     print("All checks passed.")

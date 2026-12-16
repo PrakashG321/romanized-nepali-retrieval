@@ -23,6 +23,10 @@ and does converting the query to Devanagari first fix it?
 - Romanized Nepali small-model adaptation: arXiv 2611.12628. Cites 61.0% Romanized
   queries in a Nepali health chatbot; says it does not test natural spelling variation
   or code-switching (our gap).
+- Script Gap (arXiv 2512.10780): LLM triage on real user messages in native vs Roman script,
+  including 212 Nepali messages. Romanized input scored lower for every model; normalizing to
+  native script recovered most of the gap. Did NOT evaluate retrieval or embeddings. Our project
+  extends this question to the retrieval step of RAG.
 - Nepali Passport QA retrieval dataset: arXiv 2603.13320 (BM25 vs embeddings vs hybrid).
 - Starter tooling, no human-validated data yet: github.com/Rahulchaube1/nepali-retrieval-eval.
 - Background: Lewis et al. 2020 (original RAG paper); Thakur et al. 2021 (BEIR benchmark).
