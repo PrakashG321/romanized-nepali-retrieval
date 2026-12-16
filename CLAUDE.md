@@ -15,6 +15,20 @@ and does converting the query to Devanagari first fix it?
   then search again.
 - Metrics: Recall@1, Recall@5, Recall@10, MRR, nDCG@10, latency per query.
 
+## Related work (verified — read these first, cite only these unless I add more)
+- Multi-task Nepali LLM/embedding benchmark ("How Well Does AI Understand Nepali?");
+  code and data: github.com/RameshKadariya/nepali-llm-benchmark. BGE-M3 ~84% Recall@1
+  on Devanagari passage retrieval. This is our Devanagari baseline to reproduce.
+- Nepali legal RAG: arXiv 2606.07523. BM25 beat off-the-shelf multilingual embeddings.
+- Romanized Nepali small-model adaptation: arXiv 2611.12628. Cites 61.0% Romanized
+  queries in a Nepali health chatbot; says it does not test natural spelling variation
+  or code-switching (our gap).
+- Nepali Passport QA retrieval dataset: arXiv 2603.13320 (BM25 vs embeddings vs hybrid).
+- Starter tooling, no human-validated data yet: github.com/Rahulchaube1/nepali-retrieval-eval.
+- Background: Lewis et al. 2020 (original RAG paper); Thakur et al. 2021 (BEIR benchmark).
+- If you suggest any other paper, say whether you have verified it exists, and give a
+  link I can check. Never present an unverified paper as real.
+
 ## Project layout
 - `data/raw/` — original data, including volunteer submissions. Read-only.
 - `data/processed/` — cleaned data produced by scripts.
